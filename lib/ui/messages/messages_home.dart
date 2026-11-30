@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../data/messages_repository.dart';
 import '../../domain/message_models.dart';
@@ -12,6 +11,7 @@ import '../widgets/app_icon.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/presentation.dart';
+import 'conversation_card.dart';
 import 'conversation_screen.dart';
 import 'message_campaign_screen.dart';
 import 'message_guest_picker.dart';
@@ -276,7 +276,7 @@ class _MessagesHomeState extends State<MessagesHome> {
                       children: [
                         for (final (index, label) in [
                           tr('Todas'),
-                          tr('Pendientes'),
+                          tr('Por atender'),
                           tr('Atendidas'),
                         ].indexed)
                           ChoiceChip(
@@ -327,76 +327,10 @@ class _MessagesHomeState extends State<MessagesHome> {
                   itemBuilder: (context, index) {
                     final entry = visible[index],
                         guest = guests[entry.guestId]!;
-                    final theme = Theme.of(context), colors = theme.colorScheme;
-                    return Material(
-                      color: entry.unread
-                          ? colors.surfaceContainerLow
-                          : colors.surface,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(wedding ? 5 : 14),
-                        side: BorderSide(color: colors.outlineVariant),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        onTap: () => open(guest, entry),
-                        minVerticalPadding: 12,
-                        leading: CircleAvatar(
-                          backgroundColor: colors.secondaryContainer,
-                          child: Text(
-                            guest.initials,
-                            style: TextStyle(
-                              color: colors.onSecondaryContainer,
-                            ),
-                          ),
-                        ),
-                        title: Text(
-                          guest.name,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              entry.last.text.isEmpty
-                                  ? tr('Adjunto recibido')
-                                  : entry.last.text,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            if (entry.receivedMessage)
-                              Text(
-                                entry.pending
-                                    ? tr('Pendiente')
-                                    : tr('Atendido'),
-                                style: theme.textTheme.bodySmall,
-                              ),
-                          ],
-                        ),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            if (entry.last.createdAt case final DateTime time)
-                              Text(
-                                DateFormat.Md(
-                                  deviceLocale.languageCode,
-                                ).format(time.toLocal()),
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            if (entry.unread)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Semantics(
-                                  label: tr('Sin leer'),
-                                  child: CircleAvatar(
-                                    radius: 4,
-                                    backgroundColor: colors.primary,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                    return ConversationCard(
+                      guest: guest,
+                      conversation: entry,
+                      onTap: () => open(guest, entry),
                     );
                   },
                 ),
